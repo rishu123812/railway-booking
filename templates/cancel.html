@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Cancel Ticket{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+  <div class="section-header">
+    <div class="overline">Cancellation</div>
+    <h2>Cancel Ticket</h2>
+    <p>Enter your ticket ID to cancel a reservation</p>
+  </div>
+
+  <form method="GET" action="/cancel">
+    <div class="cancel-search">
+      <input type="text" name="ticket_id" placeholder="Enter Ticket ID (e.g., RW-10001)" value="{{ search_id }}">
+      <button type="submit" class="btn btn-secondary">Search</button>
+    </div>
+  </form>
+
+  {% if error %}
+  <div class="empty-state">
+    <div class="icon">&#128269;</div>
+    <h3>Ticket not found</h3>
+    <p>{{ error }}</p>
+  </div>
+  {% endif %}
+
+  {% if ticket %}
+  <div class="ticket-stub">
+    <div class="ticket-stub-header">
+      <h3>{{ ticket.train.name }}</h3>
+      <span class="ticket-id">{{ ticket.ticket_id }}</span>
+    </div>
+    <div class="ticket-stub-body">
+      <div class="ticket-field">
+        <div class="label">Passenger</div>
+        <div class="value">{{ ticket.passenger_name }}</div>
+      </div>
+      <div class="ticket-field">
+        <div class="label">Route</div>
+        <div class="value">{{ ticket.train.from_station }} &rarr; {{ ticket.train.to_station }}</div>
+      </div>
+      <div class="ticket-field">
+        <div class="label">Train No.</div>
+        <div class="value highlight">{{ ticket.train.number }}</div>
+      </div>
+      <div class="ticket-field">
+        <div class="label">Date</div>
+        <div class="value">{{ ticket.travel_date }}</div>
+      </div>
+      <div class="ticket-field">
+        <div class="label">Seat / Class</div>
+        <div class="value">{{ ticket.seat }} &middot; {{ ticket.travel_class }}</div>
+      </div>
+      <div class="ticket-field">
+        <div class="label">Fare</div>
+        <div class="value highlight">Rs.{{ ticket.fare|int }}</div>
+      </div>
+    </div>
+    <div class="ticket-stub-footer">
+      <span class="ticket-status {{ ticket.status }}">
+        {{ '&#10003; Confirmed' if ticket.status == 'confirmed' else '&#10005; Cancelled' }}
+      </span>
+      {% if ticket.status == 'confirmed' %}
+      <form method="POST" action="/cancel/{{ ticket.ticket_id }}" onsubmit="return confirm('Cancel ticket {{ ticket.ticket_id }}? This cannot be undone.')">
+        <button type="submit" class="btn btn-danger btn-small">Cancel This Ticket</button>
+      </form>
+      {% else %}
+      <span style="font-size:0.78rem;color:var(--cream-muted)">Already cancelled</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

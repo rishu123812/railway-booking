@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}RailWay{% endblock %} — Railway Reservation System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,700;9..144,800&family=Outfit:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="track-lines"></div>
+
+  <nav>
+    <div class="nav-inner">
+      <a href="/trains" class="logo">
+        <div class="logo-icon">&#x27D0;</div>
+        RailWay
+      </a>
+
+      {% if user is defined and user %}
+      <div class="nav-links">
+        <a href="/trains" class="{{ 'active' if active == 'trains' }}">Trains</a>
+        <a href="/book" class="{{ 'active' if active == 'book' }}">Book</a>
+        <a href="/tickets" class="{{ 'active' if active == 'tickets' }}">My Tickets</a>
+        <a href="/cancel" class="{{ 'active' if active == 'cancel' }}">Cancel</a>
+      </div>
+      <div class="nav-user">
+        <div class="user-badge">Logged in as <span>{{ user.username }}</span></div>
+        <a href="/logout" class="btn-logout">Logout</a>
+      </div>
+      {% endif %}
+    </div>
+  </nav>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

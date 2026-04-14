@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}My Tickets{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+  <div class="section-header">
+    <div class="overline">Your Bookings</div>
+    <h2>My Tickets</h2>
+    <p>View all your booked and cancelled tickets</p>
+  </div>
+
+  {% if success %}
+  <div class="alert alert-success" style="margin-bottom:24px">{{ success }}</div>
+  {% endif %}
+
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-value">{{ bookings|length }}</div>
+      <div class="stat-label">Total Bookings</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ confirmed_count }}</div>
+      <div class="stat-label">Confirmed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ cancelled_count }}</div>
+      <div class="stat-label">Cancelled</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">Rs.{{ total_spent|int }}</div>
+      <div class="stat-label">Total Spent</div>
+    </div>
+  </div>
+
+  {% if bookings|length == 0 %}
+  <div class="empty-state">
+    <div class="icon">&#127915;</div>
+    <h3>No tickets yet</h3>
+    <p>Book your first journey to see tickets here</p>
+  </div>
+  {% else %}
+    {% for booking in bookings %}
+    <div class="ticket-stub" style="animation-delay: {{ loop.index0 * 0.06 }}s">
+      <div class="ticket-stub-header">
+        <h3>{{ booking.train.name }}</h3>
+        <span class="ticket-id">{{ booking.ticket_id }}</span>
+      </div>
+      <div class="ticket-stub-body">
+        <div class="ticket-field">
+          <div class="label">Passenger</div>
+          <div class="value">{{ booking.passenger_name }}</div>
+        </div>
+        <div class="ticket-field">
+          <div class="label">Route</div>
+          <div class="value">{{ booking.train.from_station }} &rarr; {{ booking.train.to_station }}</div>
+        </div>
+        <div class="ticket-field">
+          <div class="label">Train No.</div>
+          <div class="value highlight">{{ booking.train.number }}</div>
+        </div>
+        <div class="ticket-field">
+          <div class="label">Date</div>
+          <div class="value">{{ booking.travel_date }}</div>
+        </div>
+        <div class="ticket-field">
+          <div class="label">Seat / Class</div>
+          <div class="value">{{ booking.seat }} &middot; {{ booking.travel_class }}</div>
+        </div>
+        <div class="ticket-field">
+          <div class="label">Fare</div>
+          <div class="value highlight">Rs.{{ booking.fare|int }}</div>
+        </div>
+      </div>
+      <div class="ticket-stub-footer">
+        <span class="ticket-status {{ booking.status }}">
+          {{ '&#10003; Confirmed' if booking.status == 'confirmed' else '&#10005; Cancelled' }}
+        </span>
+        {% if booking.status == 'confirmed' %}
+        <form method="POST" action="/cancel/{{ booking.ticket_id }}" onsubmit="return confirm('Cancel ticket {{ booking.ticket_id }}? This cannot be undone.')">
+          <button type="submit" class="btn btn-danger btn-small">Cancel Ticket</button>
+        </form>
+        {% else %}
+        <span style="font-size:0.78rem;color:var(--cream-muted)">Refund processed</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

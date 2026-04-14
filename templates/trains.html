@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Trains{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+  <div class="section-header">
+    <div class="overline">Available Services</div>
+    <h2>Train Schedule</h2>
+    <p>Browse available trains, routes, and real-time seat availability</p>
+  </div>
+
+  <div class="train-grid">
+    {% for train in trains %}
+    {% set avail = train.available_seats %}
+    <div class="train-card">
+      <div class="train-info">
+        <div class="train-number">{{ train.number }}</div>
+        <h3>{{ train.name }}</h3>
+        <div class="train-route">
+          <span class="station">{{ train.from_station }}</span>
+          <span class="arrow">&rarr;</span>
+          <span class="station">{{ train.to_station }}</span>
+        </div>
+      </div>
+
+      <div class="train-timing">
+        <div class="time">{{ train.departure }}</div>
+        <div class="label">Departure</div>
+      </div>
+
+      <div class="route-visual">
+        <div class="route-line"></div>
+        <div class="route-time">{{ train.duration }}</div>
+      </div>
+
+      <div class="train-meta">
+        {% if avail > 10 %}
+        <span class="seat-badge available">{{ avail }} seats</span>
+        {% elif avail > 0 %}
+        <span class="seat-badge limited">{{ avail }} left</span>
+        {% else %}
+        <span class="seat-badge full">Full</span>
+        {% endif %}
+
+        <div class="train-price">Rs.{{ train.base_price|int }} <span>/sleeper</span></div>
+
+        {% if avail > 0 %}
+        <a href="/book?train_id={{ train.id }}" class="btn btn-secondary btn-small">Book Now</a>
+        {% else %}
+        <span class="btn btn-secondary btn-small" style="opacity:0.4;pointer-events:none">Sold Out</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

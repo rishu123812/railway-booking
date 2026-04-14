@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Book a Ticket{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+  <div class="section-header">
+    <div class="overline">Reservation</div>
+    <h2>Book Your Journey</h2>
+    <p>Select a train and enter passenger details to reserve your seat</p>
+  </div>
+
+  {% if error %}
+  <div class="alert alert-error" style="max-width:700px">{{ error }}</div>
+  {% endif %}
+
+  <div class="booking-panel">
+    <h3>Passenger Details</h3>
+    <form method="POST" action="/book">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Passenger Name</label>
+          <input type="text" name="passenger_name" placeholder="Full name as on ID" value="{{ user.name }}" required>
+        </div>
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" name="age" placeholder="Age" min="1" max="120" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Gender</label>
+          <select name="gender" required>
+            <option value="">Select gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Select Train</label>
+          <select name="train_id" required>
+            <option value="">Choose a train</option>
+            {% for train in trains %}
+            {% set avail = train.available_seats %}
+            <option value="{{ train.id }}"
+              {{ 'selected' if selected_train_id == train.id }}
+              {{ 'disabled' if avail <= 0 }}>
+              {{ train.name }} ({{ train.from_station }} &rarr; {{ train.to_station }}) &mdash; {{ avail if avail > 0 else 'Full' }}{{ ' seats' if avail > 0 }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Class</label>
+          <select name="travel_class" required>
+            {% for cls in classes %}
+            <option value="{{ cls }}">{{ cls }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Travel Date</label>
+          <input type="date" name="travel_date" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="margin-top:12px">Confirm Booking</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Set min date to today
+  document.querySelector('input[type="date"]').min = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}
